@@ -35,6 +35,20 @@ final class TranslationsEngineTests: XCTestCase {
         )
     }
 
+    func test_deinit_removesWebViewFromWindow() throws {
+        let windowScene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = try XCTUnwrap(windowScene.windows.first)
+        let initialCount = window.subviews.count
+
+        autoreleasepool {
+            withExtendedLifetime(createSubject()) {
+                XCTAssertEqual(window.subviews.count, initialCount + 1)
+            }
+        }
+
+        XCTAssertEqual(window.subviews.count, initialCount)
+    }
+
     private func createSubject() -> TranslationsEngine {
         return TranslationsEngine(schemeHandler: MockSchemeHandler())
     }

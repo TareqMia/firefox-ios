@@ -49,6 +49,18 @@ final class TranslationsEngine {
         loadEntrypointHTML()
     }
 
+    deinit {
+        // TODO: FXIOS-13097 This is a work around until we can leverage isolated deinits
+        guard Thread.isMainThread else {
+            assertionFailure("TranslationsEngine was not deallocated on the main thread.")
+            return
+        }
+
+        MainActor.assumeIsolated {
+            webView.removeFromSuperview()
+        }
+    }
+
     /// Creates or reuses a bridge between the engine's webview and a page webview.
     func bridge(to pageWebView: WKWebView) -> Bridge {
         if let existing = bridges.object(forKey: pageWebView) {
